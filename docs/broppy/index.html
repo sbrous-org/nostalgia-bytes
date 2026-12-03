@@ -1,13 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>BROPPY - Nostalgia Bytes</title>
 <link rel="stylesheet" href="../css/style.css"></head>
-<body>
+<body class="game">
 <h1>BROPPY</h1>
-<div class="bar"><a href="../">&larr; All games</a><span>Hold UP / SPACE to fly</span><span>M = mute</span></div>
+<div class="bar"><a href="../">&larr; All games</a><span class="hide-touch">Hold Up / Space to fly</span><span class="hide-touch">M = mute</span></div>
+<div class="stage">
 <div class="screen"><canvas id="c"></canvas></div>
-<div class="pad"><button data-key="ArrowLeft">&#9664;</button><button data-key="ArrowUp">&#9650;</button><button data-key="ArrowDown">&#9660;</button><button data-key="ArrowRight">&#9654;</button><button class="wide" data-key="Space">SPACE</button><button class="wide" data-key="Enter">ENTER</button><button data-key="Escape">ESC</button></div>
+<div class="pad"><button class=" wide"data-key="Space">FLY (hold)</button><button class="small" data-key="Escape">MENU</button></div>
+<div class="hint">Press and hold to fly</div>
+</div>
 <script src="../js/common.js"></script>
 <script src="game.js"></script>
 </body></html>

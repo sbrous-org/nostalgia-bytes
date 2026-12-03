@@ -103,5 +103,12 @@ function draw(){
     }
   }
 }
+
+NB.bindCanvas(document.getElementById('c'),T,{
+  down(col,row){
+    if(NB.tapScreen({scene,menu,key,row}))return;
+    key('Space');
+  }
+});
 reset();run({key,update,draw});
 })();

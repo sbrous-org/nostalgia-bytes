@@ -7,7 +7,7 @@ class Term{
     this.cols=cols;this.rows=rows;this.cw=14;this.chh=24;
     const dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=cols*this.cw*dpr;canvas.height=rows*this.chh*dpr;
-    canvas.style.maxWidth=cols*this.cw+'px';
+    canvas.style.setProperty('--w',cols*this.cw+'px');
     canvas.style.aspectRatio=cols*this.cw+'/'+rows*this.chh;
     this.ctx=canvas.getContext('2d');this.ctx.scale(dpr,dpr);
     this.ctx.font='bold 20px "Courier New",Consolas,monospace';
@@ -72,7 +72,40 @@ class Menu{
     if(k==='Enter'||k==='Space'){Sound.beep(534,120);return this.sel}
     return -1;
   }
-  draw(t,x,y,gap=1){this.items.forEach((s,i)=>{const on=i===this.sel;t.put(x,y+i*gap,(on?'* ':'  ')+s,on?14:7)})}
+  hit(row){ // nearest item to a tapped row (forgiving touch target)
+    if(this._y==null)return -1;
+    const i=Math.round((row-this._y)/this._gap);
+    return i>=-1&&i<=this.items.length?Math.max(0,Math.min(this.items.length-1,i)):-1;
+  }
+  draw(t,x,y,gap=1){this._y=y;this._gap=gap;this.items.forEach((s,i)=>{const on=i===this.sel;t.put(x,y+i*gap,(on?'* ':'  ')+s,on?14:7)})}
+}
+
+// Pointer/touch on the canvas: h.down(col,row) h.up() h.swipe('ArrowUp'...)
+function bindCanvas(canvas,term,h){
+  let sx=0,sy=0,id=null;
+  const cell=e=>{const r=canvas.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*term.cols),Math.floor((e.clientY-r.top)/r.height*term.rows)]};
+  canvas.addEventListener('pointerdown',e=>{
+    e.preventDefault();Sound.unlock();sx=e.clientX;sy=e.clientY;id=e.pointerId;
+    try{canvas.setPointerCapture(id)}catch(_){}
+    if(h.down)h.down(...cell(e));
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(id!==e.pointerId||!h.swipe)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+    h.swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'));
+    sx=e.clientX;sy=e.clientY;
+  });
+  const end=e=>{if(id!==e.pointerId)return;id=null;if(h.up)h.up()};
+  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+}
+// Shared tap behaviour for non-gameplay screens. Returns true if the tap was handled.
+function tapScreen(g){ // g:{scene,menu,key,items:fn(menu)->void}
+  if(g.scene==='menu'){const i=g.menu.hit(g.row);if(i>=0){g.menu.sel=i;g.key('Enter')}return true}
+  if(g.scene==='over'){g.key('Enter');return true}
+  if(g.scene!=='play'){g.key('Escape');return true}
+  return false;
 }
 
 function run(game){
@@ -85,5 +118,5 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // Scrolling credits shared by every game
 const DEVS=['The S.Brous','Sudipta Nath','Subhojoy Dey'];
 
-window.NB={Term,Input,Sound,Store,Menu,run,rnd,DEVS};
+window.NB={bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
 })();
