@@ -104,5 +104,13 @@ function draw(){
     }
   }
 }
+
+NB.bindCanvas(document.getElementById('c'),T,{
+  down(col,row){
+    if(NB.tapScreen({scene,menu,key,row}))return;
+    key(col<T.cols/2-4?'ArrowLeft':'ArrowRight');
+  }
+  ,swipe(d){if(scene!=='play'||(d!=='ArrowUp'&&d!=='ArrowDown'))return;Input.press(d);setTimeout(()=>Input.release(d),600)}
+});
 reset();run({key,update,draw});
 })();
