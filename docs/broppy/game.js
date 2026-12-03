@@ -71,5 +71,13 @@ function draw(){
     }
   }
 }
+
+NB.bindCanvas(document.getElementById('c'),T,{
+  down(col,row){
+    if(NB.tapScreen({scene,menu,key,row}))return;
+    Input.press('Space');
+  }
+  ,up(){Input.release('Space')}
+});
 reset();run({key,update,draw});
 })();
