@@ -4,13 +4,30 @@ const COLORS={7:'#bbb',8:'#777',9:'#69f',10:'#4f4',11:'#4ff',12:'#f55',13:'#f5f'
 
 class Term{
   constructor(canvas,cols,rows){
-    this.cols=cols;this.rows=rows;this.cw=14;this.chh=24;
+    this.canvas=canvas;this.cols=cols;this.rows=rows;this.cw=14;this.chh=24;
+    this.mq=matchMedia('(pointer:coarse),(max-width:700px)');
+    this.layout();
+    addEventListener('resize',()=>this.layout());
+    addEventListener('orientationchange',()=>setTimeout(()=>this.layout(),200));
+  }
+  // Desktop: fixed 14x24 cells. Phones: stretch the cell height so the grid fills the
+  // free area of the screen (fonts stay readable; only the row spacing changes).
+  layout(){
+    const c=this.canvas;let chh=24;
+    const stage=c.closest('.stage');
+    if(this.mq.matches&&stage&&stage.clientWidth>0){
+      const cs=getComputedStyle(stage);
+      const aw=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-6;
+      const ah=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6;
+      if(aw>50&&ah>50)chh=Math.max(18,Math.min(48,(ah/aw)*(this.cols*this.cw)/this.rows));
+    }
+    this.chh=chh;
     const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=cols*this.cw*dpr;canvas.height=rows*this.chh*dpr;
-    canvas.style.setProperty('--w',cols*this.cw+'px');
-    canvas.style.aspectRatio=cols*this.cw+'/'+rows*this.chh;
-    this.ctx=canvas.getContext('2d');this.ctx.scale(dpr,dpr);
-    this.ctx.font='bold 20px "Courier New",Consolas,monospace';
+    c.width=Math.round(this.cols*this.cw*dpr);c.height=Math.round(this.rows*chh*dpr);
+    c.style.setProperty('--w',this.cols*this.cw+'px');
+    c.style.aspectRatio=(this.cols*this.cw)+'/'+(this.rows*chh);
+    this.ctx=c.getContext('2d');this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.font='bold '+Math.round(Math.min(20,chh*.85))+'px "Courier New",Consolas,monospace';
     this.ctx.textAlign='center';this.ctx.textBaseline='middle';
   }
   clear(){this.ctx.fillStyle='#000';this.ctx.fillRect(0,0,this.cols*this.cw,this.rows*this.chh)}
@@ -82,22 +99,24 @@ class Menu{
 
 // Pointer/touch on the canvas: h.down(col,row) h.up() h.swipe('ArrowUp'...)
 function bindCanvas(canvas,term,h){
-  let sx=0,sy=0,id=null;
+  let sx=0,sy=0,id=null,moved=false,dc=null;
   const cell=e=>{const r=canvas.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*term.cols),Math.floor((e.clientY-r.top)/r.height*term.rows)]};
   canvas.addEventListener('pointerdown',e=>{
-    e.preventDefault();Sound.unlock();sx=e.clientX;sy=e.clientY;id=e.pointerId;
+    e.preventDefault();Sound.unlock();sx=e.clientX;sy=e.clientY;id=e.pointerId;moved=false;dc=cell(e);
     try{canvas.setPointerCapture(id)}catch(_){}
-    if(h.down)h.down(...cell(e));
+    if(h.down)h.down(...dc);
   });
   canvas.addEventListener('pointermove',e=>{
     if(id!==e.pointerId||!h.swipe)return;
     const dx=e.clientX-sx,dy=e.clientY-sy;
     if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+    moved=true;
     h.swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'));
     sx=e.clientX;sy=e.clientY;
   });
-  const end=e=>{if(id!==e.pointerId)return;id=null;if(h.up)h.up()};
-  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+  // h.tap fires on release, only if the finger did not swipe
+  const end=(e,cancel)=>{if(id!==e.pointerId)return;id=null;if(h.up)h.up();if(!cancel&&!moved&&h.tap)h.tap(...dc)};
+  canvas.addEventListener('pointerup',e=>end(e,false));canvas.addEventListener('pointercancel',e=>end(e,true));
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
 }
 // Shared tap behaviour for non-gameplay screens. Returns true if the tap was handled.
@@ -170,6 +189,7 @@ function touchUI(canvas,g){
     ov.className='overlay'+(s?' '+s.kind:'');
     if(!s)return;
     if(s.kind==='menu'){
+      if(s.title){const t=document.createElement('div');t.className='ttl';t.textContent=s.title;ov.appendChild(t)}
       s.menu.items.forEach((t,i)=>mk(t,()=>{s.menu.sel=i;g.key('Enter')}));
     }else{
       mk('RETRY',()=>g.key('Enter'));mk('MENU',()=>g.key('Escape'),'alt');
@@ -187,5 +207,16 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // Scrolling credits shared by every game
 const DEVS=['The S.Brous','Sudipta Nath','Subhojoy Dey'];
 
-window.NB={Tilt,touchUI,bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
+document.addEventListener('DOMContentLoaded',()=>{
+  const fs=document.getElementById('fs');
+  if(!fs)return;
+  if(!document.fullscreenEnabled){fs.style.display='none';return}
+  fs.addEventListener('click',()=>{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+  });
+});
+const isTouch=matchMedia('(pointer:coarse)').matches;
+
+window.NB={isTouch,Tilt,touchUI,bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
 })();
