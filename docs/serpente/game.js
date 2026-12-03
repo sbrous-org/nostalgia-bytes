@@ -102,5 +102,14 @@ function draw(){
     }
   }
 }
+
+NB.bindCanvas(document.getElementById('c'),T,{
+  down(col,row){
+    if(scene==='diff'){const i=diffMenu.hit(row);if(i>=0){diffMenu.sel=i;key('Enter')}return}
+    if(NB.tapScreen({scene,menu,key,row}))return;
+    key('Space');
+  }
+  ,swipe(d){if(scene==='play')key(d)}
+});
 reset();run({key,update,draw});
 })();
