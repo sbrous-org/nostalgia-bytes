@@ -8,6 +8,10 @@ A collection of classic C++ games from my college days. This repository will inc
 - Egatho (Egg Basket)
 - Broppy (Flappy Bird)
 
+## Play online
+
+Browser ports of all four games live in `docs/` and are served by GitHub Pages: `https://sbrous-org.github.io/nostalgia-bytes/`
+
 ## Developers
 
 - [The S.Brous](https://github.com/sbrous-org)  
