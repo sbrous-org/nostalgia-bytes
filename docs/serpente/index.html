@@ -10,9 +10,10 @@
 <div class="bar"><a href="../">&larr; All games</a><span class="hide-touch">Arrow keys / WASD, Space = pause</span><span class="hide-touch">M = mute</span></div>
 <div class="stage">
 <div class="screen"><canvas id="c"></canvas></div>
-<div class="pad"><button data-key="ArrowLeft">&#9664;</button><button data-key="ArrowUp">&#9650;</button><button data-key="ArrowDown">&#9660;</button><button data-key="ArrowRight">&#9654;</button><button class=" wide"data-key="Space">PAUSE</button><button class="small" data-key="Escape">MENU</button></div>
-<div class="hint">Swipe to steer &middot; tap to pause</div>
+<div class="pad"><button data-key="ArrowLeft">&#9664;</button><button data-key="ArrowUp">&#9650;</button><button data-key="ArrowDown">&#9660;</button><button data-key="ArrowRight">&#9654;</button><button class=" wide"data-key="Space">PAUSE</button><button class="small" id="tilt">TILT</button><button class="small" data-key="Escape">MENU</button></div>
+<div class="hint">Swipe or enable TILT to steer &middot; tap to pause</div>
 </div>
 <script src="../js/common.js"></script>
+<script>NB.Tilt.bindButton(document.getElementById("tilt"))</script>
 <script src="game.js"></script>
 </body></html>

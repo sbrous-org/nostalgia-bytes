@@ -79,5 +79,10 @@ NB.bindCanvas(document.getElementById('c'),T,{
   }
   ,up(){Input.release('Space')}
 });
-reset();run({key,update,draw});
+const sync=NB.touchUI(document.getElementById('c'),{key,get(){
+    if(scene==='menu')return{kind:'menu',menu,title:'BROPPY'};
+    if(scene==='over')return{kind:'over'};
+    return null;
+  }});
+reset();run({key,update,draw,sync});
 })();
