@@ -13,23 +13,8 @@ h1{color:var(--accent);letter-spacing:.3em;margin:.4em 0 .1em;text-align:center}
 .screen{width:100%;display:flex;justify-content:center}
 canvas{background:#000;border:3px solid #335;border-radius:6px;width:auto;height:auto;max-width:min(100%,var(--w,100%));max-height:calc(100vh - 150px);image-rendering:auto;touch-action:none;box-shadow:0 0 30px #4ff2}
 .bar{display:flex;gap:16px;align-items:center;margin:6px 0 10px;font-size:.9em;flex-wrap:wrap;justify-content:center}
-.stage{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.stage{width:100%;display:flex;flex-direction:column;align-items:center}
 body.game{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.pad{display:none;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none;flex-wrap:wrap;justify-content:center;width:100%;max-width:420px}
-.pad button{flex:0 0 76px;height:76px;font:inherit;font-size:26px;border-radius:14px;border:2px solid #446;background:#181830;color:var(--fg);touch-action:none}
-.pad button.wide{flex:1 1 150px;font-size:20px;letter-spacing:.1em}
-.pad button.small{flex:0 0 76px;height:48px;font-size:14px;align-self:center}
-.pad button:active{background:#335;border-color:var(--accent)}
-.hint{display:none;color:#889;font-size:.8em;text-align:center}
-@media (pointer:coarse),(max-width:700px){canvas{max-height:calc(100vh - 330px);max-height:calc(100svh - 330px)}.pad{display:flex}.hint{display:block}.hide-touch{display:none}}
-@media (orientation:landscape) and (max-height:520px){
-  body{padding:6px}h1,.bar{display:none}
-  .stage{flex-direction:row;justify-content:center;align-items:center;height:calc(100vh - 12px)}
-  .screen{width:auto;height:100%}
-  canvas{height:auto;width:auto;max-height:calc(100vh - 20px);max-width:calc(100vw - 230px)}
-  .pad{max-width:210px;width:210px}
-  .pad button{flex:0 0 64px;height:64px}.pad button.wide{flex:1 1 130px}
-}
 .foot{color:#667;font-size:.8em;margin-top:22px;text-align:center}
 
 .wrap{position:relative;display:inline-block;line-height:0;max-width:100%}
@@ -40,5 +25,29 @@ body.game{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;t
 .overlay button:active{background:#335;border-color:var(--accent)}
 .overlay button.alt{color:var(--fg)}
 .overlay.over button{flex:1}
-.pad button.on{border-color:var(--accent2);color:var(--accent2);background:#2a2a10}
-@media (orientation:landscape) and (max-height:520px){.overlay.menu{padding:3% 12%;gap:6px}.overlay button{min-height:36px;font-size:15px}}
+
+.ctl{display:none;gap:8px;align-items:center}
+.ctl button{font:inherit;font-size:13px;font-weight:bold;height:36px;min-width:44px;padding:0 12px;border-radius:10px;border:2px solid #446;background:#181830;color:var(--fg);touch-action:manipulation}
+.ctl button.on{border-color:var(--accent2);color:var(--accent2);background:#2a2a10}
+.overlay .ttl{flex:0 0 auto;color:var(--accent);text-align:center;font-size:clamp(18px,6vw,28px);letter-spacing:.25em;font-weight:bold;margin-bottom:4px}
+.rotate{display:none}
+@media (pointer:coarse),(max-width:700px){
+  html,body.game{height:100vh;height:100dvh;overflow:hidden}
+  body.game{padding:0;display:block;position:fixed;inset:0}
+  body.game h1,.hide-touch{display:none}
+  .bar{position:fixed;top:0;left:0;right:0;height:46px;margin:0;flex-wrap:nowrap;justify-content:space-between;background:#0b0b12;z-index:5;
+       padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));padding-top:env(safe-area-inset-top);box-sizing:content-box}
+  .ctl{display:flex}
+  .stage{position:fixed;left:0;right:0;bottom:0;top:calc(46px + env(safe-area-inset-top));justify-content:center;
+         padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .screen{width:100%;height:100%;align-items:center}
+  canvas{max-width:calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right));width:auto;
+         max-height:calc(100vh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+         max-height:calc(100dvh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .overlay button{max-height:64px}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  .rotate{display:flex;position:fixed;left:0;right:0;bottom:0;top:calc(46px + env(safe-area-inset-top));flex-direction:column;
+          align-items:center;justify-content:center;text-align:center;background:#0b0b12;z-index:4;padding:24px;font-size:20px;line-height:1.5;color:var(--accent2)}
+  .rotate small{color:#889;font-size:13px}
+}

@@ -6,7 +6,7 @@ let level=Store.num('serpente.level')||0; if(level>2)level=1;
 const menu=new Menu(['PLAY CLASSIC','PLAY MODERN','DIFFICULTY','INSTRUCTIONS','HIGH SCORES','DEVELOPERS']);
 const diffMenu=new Menu(LEVELS);
 let scene='menu',type=0,acc=0,paused=false;
-let snake,dir,nextDir,food,poison,score,eaten,newBest;
+let snake,dir,nextDir,food,poison,score,eaten,newBest,started;
 const hsKey=(t,l)=>'serpente.hs.'+t+l;
 // play field: x 6..34, y 6..19 (frame at 5/35 and 5/20)
 const X0=6,X1=34,Y0=6,Y1=19;
@@ -15,7 +15,7 @@ function occupied(x,y){return snake.some(s=>s.x===x&&s.y===y)||(food&&food.x===x
 function spot(){let p;do{p={x:rnd(X0,X1),y:rnd(Y0,Y1)}}while(occupied(p.x,p.y));return p}
 function reset(){
   snake=[];for(let i=0;i<5;i++)snake.push({x:13,y:13+i});
-  dir=nextDir={x:0,y:-1};score=0;eaten=0;poison=null;newBest=false;paused=true;acc=0;
+  dir=nextDir={x:0,y:-1};score=0;eaten=0;poison=null;newBest=false;paused=true;started=false;acc=0;
   food=null;food=spot();eaten=1;NB.Tilt.calibrate();
 }
 function die(){
@@ -44,7 +44,7 @@ function tick(){
     snake.length=Math.max(2,snake.length-2);poison=null;
   }
 }
-function turn(x,y){if(x===-dir.x&&y===-dir.y)return;nextDir={x,y};paused=false}
+function turn(x,y){if(x===-dir.x&&y===-dir.y)return;nextDir={x,y};paused=false;started=true}
 function key(k){
   if(scene==='menu'){
     const r=menu.key(k);
@@ -56,7 +56,7 @@ function key(k){
   }else if(scene==='play'){
     if(k==='ArrowUp')turn(0,-1);else if(k==='ArrowDown')turn(0,1);
     else if(k==='ArrowLeft')turn(-1,0);else if(k==='ArrowRight')turn(1,0);
-    else if(k==='Space')paused=!paused;else if(k==='Escape')scene='menu';
+    else if(k==='Space'){paused=!paused;started=true}else if(k==='Escape')scene='menu';
   }else if(scene==='over'){
     if(k==='Enter'||k==='Space'){reset();scene='play'}else if(k==='Escape')scene='menu';
   }else if(k==='Escape'||k==='Enter')scene='menu';
@@ -96,11 +96,11 @@ function draw(){
     T.put(16,4,'SCORE : '+score,11);
     for(let i=5;i<=35;i++){T.put(i,5,'X',13);T.put(i,20,'X',13)}
     for(let i=5;i<=20;i++){T.put(5,i,'X',13);T.put(35,i,'X',13)}
-    T.put(12,22,NB.Tilt.on?'TILT STEERING ON':'SPACE BAR = PAUSE',11);T.put(6,24,'* = FOOD',14);T.put(24,24,'# = POISON',12);
+    T.put(12,22,NB.Tilt.on?'TILT STEERING ON':NB.isTouch?'TAP = PAUSE':'SPACE BAR = PAUSE',11);T.put(6,24,'* = FOOD',14);T.put(24,24,'# = POISON',12);
     T.put(food.x,food.y,'*',14);
     if(poison)T.put(poison.x,poison.y,'#',12);
     snake.forEach((s,i)=>T.put(s.x,s.y,i?'o':'O',10));
-    if(paused&&scene==='play')T.center(12,'SPACE / ARROW = START',15);
+    if(paused&&scene==='play')T.center(12,started?(NB.isTouch?'PAUSED - TAP TO RESUME':'PAUSED - SPACE'):(NB.isTouch?'SWIPE TO START':'SPACE / ARROW = START'),15);
     if(scene==='over'){
       T.center(11,'GAME OVER',12);T.center(13,'YOUR SCORE = '+score,15);
       T.center(15,(newBest?'NEW ':'')+'HIGHSCORE = '+Store.num(hsKey(type,level)),14);
@@ -110,7 +110,7 @@ function draw(){
 }
 
 NB.bindCanvas(document.getElementById('c'),T,{
-  down(col,row){
+  tap(col,row){
     if(scene==='diff'){const i=diffMenu.hit(row);if(i>=0){diffMenu.sel=i;key('Enter')}return}
     if(NB.tapScreen({scene,menu,key,row}))return;
     key('Space');

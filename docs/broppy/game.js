@@ -63,7 +63,7 @@ function draw(){
     walls.forEach(w=>{if(w.x<11||w.x>33)return;for(let y=6;y<25;y++)if(y<=6+w.k||y>=10+w.k)T.put(w.x,y,'|',10)});
     if(!bonus.got&&bonus.x>=11&&bonus.x<=33)T.put(bonus.x,bonus.y,'*',14);
     T.put(13,Math.max(6,Math.min(24,rr)),'&',scene==='over'?12:14);
-    if(ready)T.center(15,'Press SPACE to start',15);
+    if(ready)T.center(15,NB.isTouch?'TAP to start':'Press SPACE to start',15);
     if(scene==='over'){
       T.center(11,'GAME OVER',12);T.center(13,'YOUR SCORE = '+score,15);
       T.center(15,(newBest?'NEW ':'')+'HIGHSCORE = '+hs,14);

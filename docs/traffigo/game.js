@@ -60,7 +60,9 @@ function tiltSteer(){
   const {x}=NB.Tilt;
   if(x<-12)car=0;else if(x>12)car=2;else if(Math.abs(x)<7)car=1;
 }
+const portrait=matchMedia('(pointer:coarse) and (orientation:portrait)');
 function update(dt){
+  if(portrait.matches)return; // asks the player to rotate; game waits
   if(scene==='play'&&NB.Tilt.on)tiltSteer();
   if(scene!=='play')return;
   const ms=tickMs();acc+=dt;
@@ -113,7 +115,7 @@ function draw(){
 }
 
 NB.bindCanvas(document.getElementById('c'),T,{
-  down(col,row){
+  tap(col,row){
     if(NB.tapScreen({scene,menu,key,row}))return;
     key(col<T.cols/2-4?'ArrowLeft':'ArrowRight');
   }

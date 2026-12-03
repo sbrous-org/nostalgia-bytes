@@ -3,16 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
 <title>TRAFFIGO - Nostalgia Bytes</title>
 <link rel="stylesheet" href="../css/style.css"></head>
 <body class="game">
 <h1>TRAFFIGO</h1>
-<div class="bar"><a href="../">&larr; All games</a><span class="hide-touch">Left/Right lanes, Up/Down speed</span><span class="hide-touch">M = mute</span></div>
-<div class="stage">
-<div class="screen"><canvas id="c"></canvas></div>
-<div class="pad"><button data-key="ArrowLeft">&#9664;</button><button data-key="ArrowRight">&#9654;</button><button class=" wide"data-key="ArrowUp">FASTER</button><button class=" wide"data-key="ArrowDown">SLOWER</button><button class="small" id="tilt">TILT</button><button class="small" data-key="Escape">MENU</button></div>
-<div class="hint">Enable TILT to steer by tilting (left/right = lane, forward/back = speed), or tap the left/right side</div>
-</div>
+<div class="bar"><a href="../">&larr; All games</a><span class="hide-touch">Left/Right lanes, Up/Down speed</span><span class="hide-touch">M = mute</span>
+<span class="ctl"><button id="tilt">TILT</button><button id="fs" aria-label="Full screen">&#x26F6;</button><button data-key="Escape">MENU</button></span></div>
+<div class="stage"><div class="screen"><canvas id="c"></canvas></div></div>
+<div class="rotate">&#8635;<br>Rotate your phone to landscape<br><small>Tilt steering then works like a steering wheel</small></div>
 <script src="../js/common.js"></script>
 <script>NB.Tilt.bindButton(document.getElementById("tilt"))</script>
 <script src="game.js"></script>
