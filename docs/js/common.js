@@ -108,15 +108,84 @@ function tapScreen(g){ // g:{scene,menu,key,items:fn(menu)->void}
   return false;
 }
 
+// ---- Tilt (gyro) steering -------------------------------------------------
+// Readings are relative to a baseline taken when tilt is enabled / a game starts,
+// and rotated to match the screen orientation. x: right is +, y: top-away ("forward") is +.
+const Tilt={
+  on:false,x:0,y:0,seen:false,_b:null,_raw:null,
+  supported:'DeviceOrientationEvent' in window,
+  _angle(){return (screen.orientation&&screen.orientation.angle)||window.orientation||0},
+  _read(e){
+    if(e.gamma==null||e.beta==null)return;
+    this.seen=true;const g=e.gamma,b=e.beta;
+    const a=((this._angle()%360)+360)%360;
+    this._raw=a===90?{x:b,y:-g}:a===270?{x:-b,y:g}:a===180?{x:-g,y:-b}:{x:g,y:b};
+    if(!this._b)this._b={...this._raw};
+    this.x=this._raw.x-this._b.x;this.y=this._raw.y-this._b.y;
+  },
+  calibrate(){if(this._raw)this._b={...this._raw}},
+  async enable(){
+    if(!this.supported)return false;
+    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+      try{if(await DeviceOrientationEvent.requestPermission()!=='granted')return false}catch(e){return false}
+    }
+    if(!this._h){this._h=e=>this._read(e);addEventListener('deviceorientation',this._h)}
+    this.on=true;this._b=null;return true;
+  },
+  disable(){this.on=false;this.x=this.y=0},
+  // Wire a pad button (#tilt) as an ON/OFF toggle.
+  bindButton(btn){
+    if(!btn)return;
+    if(!this.supported){btn.style.display='none';return}
+    const label=()=>{btn.textContent=this.on?'TILT: ON':'TILT';btn.classList.toggle('on',this.on)};
+    btn.addEventListener('click',async()=>{
+      Sound.unlock();
+      if(this.on){this.disable();label();return}
+      if(await this.enable()){
+        label();this.seen=false;
+        setTimeout(()=>{if(this.on&&!this.seen){this.disable();btn.textContent='NO TILT';setTimeout(label,1500)}},1500);
+      }else{btn.textContent='DENIED';setTimeout(label,1500)}
+    });
+    label();
+  }
+};
+
+// ---- Big-button overlay for menus / game-over on touch devices ---------------
+function touchUI(canvas,g){
+  const mq=matchMedia('(pointer:coarse),(max-width:700px)');
+  const wrap=document.createElement('div');wrap.className='wrap';
+  canvas.parentNode.insertBefore(wrap,canvas);wrap.appendChild(canvas);
+  const ov=document.createElement('div');wrap.appendChild(ov);
+  let cur=null;
+  const mk=(txt,fn,cls)=>{
+    const b=document.createElement('button');b.textContent=txt;b.tabIndex=-1;if(cls)b.className=cls;
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('pointerup',e=>{e.preventDefault();Sound.unlock();fn()});
+    ov.appendChild(b);
+  };
+  return function sync(){
+    const s=mq.matches?g.get():null;
+    const id=s?s.kind+'|'+(s.title||'')+'|'+(s.menu?s.menu.items.join(','):''):'';
+    if(id===cur)return;cur=id;ov.innerHTML='';
+    ov.className='overlay'+(s?' '+s.kind:'');
+    if(!s)return;
+    if(s.kind==='menu'){
+      s.menu.items.forEach((t,i)=>mk(t,()=>{s.menu.sel=i;g.key('Enter')}));
+    }else{
+      mk('RETRY',()=>g.key('Enter'));mk('MENU',()=>g.key('Escape'),'alt');
+    }
+  };
+}
+
 function run(game){
   let last=performance.now();
   Input.on(k=>game.key&&game.key(k));
-  (function frame(now){const dt=Math.min(100,now-last);last=now;game.update(dt);game.draw();requestAnimationFrame(frame)})(last);
+  (function frame(now){const dt=Math.min(100,now-last);last=now;game.update(dt);game.draw();if(game.sync)game.sync();requestAnimationFrame(frame)})(last);
 }
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 // Scrolling credits shared by every game
 const DEVS=['The S.Brous','Sudipta Nath','Subhojoy Dey'];
 
-window.NB={bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
+window.NB={Tilt,touchUI,bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
 })();

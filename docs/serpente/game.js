@@ -3,7 +3,7 @@ const {Term,Input,Sound,Store,Menu,run,rnd,DEVS}=NB;
 const T=new Term(document.getElementById('c'),42,26);
 const LEVELS=['EASY','MEDIUM','HARD'],SPEEDS=[150,110,75],TYPES=['CLASSIC','MODERN'];
 let level=Store.num('serpente.level')||0; if(level>2)level=1;
-const menu=new Menu(['PLAY CLASSIC (wrap around)','PLAY MODERN (walls kill)','DIFFICULTY','INSTRUCTIONS','HIGH SCORES','DEVELOPERS']);
+const menu=new Menu(['PLAY CLASSIC','PLAY MODERN','DIFFICULTY','INSTRUCTIONS','HIGH SCORES','DEVELOPERS']);
 const diffMenu=new Menu(LEVELS);
 let scene='menu',type=0,acc=0,paused=false;
 let snake,dir,nextDir,food,poison,score,eaten,newBest;
@@ -16,7 +16,7 @@ function spot(){let p;do{p={x:rnd(X0,X1),y:rnd(Y0,Y1)}}while(occupied(p.x,p.y));
 function reset(){
   snake=[];for(let i=0;i<5;i++)snake.push({x:13,y:13+i});
   dir=nextDir={x:0,y:-1};score=0;eaten=0;poison=null;newBest=false;paused=true;acc=0;
-  food=null;food=spot();eaten=1;
+  food=null;food=spot();eaten=1;NB.Tilt.calibrate();
 }
 function die(){
   Sound.beep(200,400,'sawtooth');
@@ -61,7 +61,13 @@ function key(k){
     if(k==='Enter'||k==='Space'){reset();scene='play'}else if(k==='Escape')scene='menu';
   }else if(k==='Escape'||k==='Enter')scene='menu';
 }
+function tiltSteer(){
+  const {x,y}=NB.Tilt;
+  if(Math.max(Math.abs(x),Math.abs(y))<14)return;
+  if(Math.abs(x)>=Math.abs(y))turn(x>0?1:-1,0);else turn(0,y>0?-1:1);
+}
 function update(dt){
+  if(scene==='play'&&NB.Tilt.on)tiltSteer();
   if(scene!=='play'||paused)return;
   acc+=dt;while(acc>=SPEEDS[level]&&scene==='play'){acc-=SPEEDS[level];tick()}
 }
@@ -90,7 +96,7 @@ function draw(){
     T.put(16,4,'SCORE : '+score,11);
     for(let i=5;i<=35;i++){T.put(i,5,'X',13);T.put(i,20,'X',13)}
     for(let i=5;i<=20;i++){T.put(5,i,'X',13);T.put(35,i,'X',13)}
-    T.put(12,22,'SPACE BAR = PAUSE',11);T.put(6,24,'* = FOOD',14);T.put(24,24,'# = POISON',12);
+    T.put(12,22,NB.Tilt.on?'TILT STEERING ON':'SPACE BAR = PAUSE',11);T.put(6,24,'* = FOOD',14);T.put(24,24,'# = POISON',12);
     T.put(food.x,food.y,'*',14);
     if(poison)T.put(poison.x,poison.y,'#',12);
     snake.forEach((s,i)=>T.put(s.x,s.y,i?'o':'O',10));
@@ -111,5 +117,11 @@ NB.bindCanvas(document.getElementById('c'),T,{
   }
   ,swipe(d){if(scene==='play')key(d)}
 });
-reset();run({key,update,draw});
+const sync=NB.touchUI(document.getElementById('c'),{key,get(){
+    const m=scene==='diff'?{kind:'menu',menu:diffMenu,title:'DIFFICULTY'}:null;if(m)return m;
+    if(scene==='menu')return{kind:'menu',menu,title:'SERPENTE'};
+    if(scene==='over')return{kind:'over'};
+    return null;
+  }});
+reset();run({key,update,draw,sync});
 })();

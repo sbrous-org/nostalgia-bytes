@@ -8,7 +8,7 @@ let delay,car,obs,sig,score,newBest,anim,carRow=22;
 // obs: {lane,y}; sig: {lane,count}
 
 function reset(){
-  delay=1000;car=1;score=0;newBest=false;acc=0;anim=0;
+  NB.Tilt.calibrate();delay=1000;car=1;score=0;newBest=false;acc=0;anim=0;
   obs=[{lane:rnd(0,2),y:7}];
   sig={lane:rnd(0,2),count:0};
 }
@@ -21,8 +21,9 @@ function die(){
 function tickMs(){return 40+(delay-550)*0.2}
 function tick(){
   anim++;
-  if(Input.held('ArrowUp'))delay=Math.max(550,delay-10);
-  else if(Input.held('ArrowDown'))delay=Math.min(1000,delay+10);
+  const ty=NB.Tilt.on?NB.Tilt.y:0;
+  if(Input.held('ArrowUp')||ty>12)delay=Math.max(550,delay-10);
+  else if(Input.held('ArrowDown')||ty<-12)delay=Math.min(1000,delay+10);
   // obstacles
   for(const o of obs){
     o.y++;
@@ -55,7 +56,12 @@ function key(k){
     if(k==='Enter'||k==='Space'){reset();scene='play'}else if(k==='Escape')scene='menu';
   }else if(k==='Escape'||k==='Enter')scene='menu';
 }
+function tiltSteer(){
+  const {x}=NB.Tilt;
+  if(x<-12)car=0;else if(x>12)car=2;else if(Math.abs(x)<7)car=1;
+}
 function update(dt){
+  if(scene==='play'&&NB.Tilt.on)tiltSteer();
   if(scene!=='play')return;
   const ms=tickMs();acc+=dt;
   while(acc>=ms&&scene==='play'){acc-=ms;tick()}
@@ -97,6 +103,7 @@ function draw(){
     T.put(53,12,'SPEED',13);
     for(let i=0;i<8;i++)T.put(53+i,13,i<=bars?'#':'.',i<3?10:i<6?14:12);
     T.put(52,16,'UP   faster',8);T.put(52,17,'DOWN slower',8);
+    if(NB.Tilt.on)T.put(52,19,'TILT: ON',10);
     if(scene==='over'){
       T.center(11,'CRASH!  GAME OVER',12);T.center(13,'YOUR SCORE = '+score,15);
       T.center(15,(newBest?'NEW ':'')+'HIGHSCORE = '+hs,14);
@@ -112,5 +119,10 @@ NB.bindCanvas(document.getElementById('c'),T,{
   }
   ,swipe(d){if(scene!=='play'||(d!=='ArrowUp'&&d!=='ArrowDown'))return;Input.press(d);setTimeout(()=>Input.release(d),600)}
 });
-reset();run({key,update,draw});
+const sync=NB.touchUI(document.getElementById('c'),{key,get(){
+    if(scene==='menu')return{kind:'menu',menu,title:'TRAFFIGO'};
+    if(scene==='over')return{kind:'over'};
+    return null;
+  }});
+reset();run({key,update,draw,sync});
 })();

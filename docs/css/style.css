@@ -31,3 +31,14 @@ body.game{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;t
   .pad button{flex:0 0 64px;height:64px}.pad button.wide{flex:1 1 130px}
 }
 .foot{color:#667;font-size:.8em;margin-top:22px;text-align:center}
+
+.wrap{position:relative;display:inline-block;line-height:0;max-width:100%}
+.overlay{display:none;position:absolute;inset:3px;border-radius:4px;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:4% 8%;line-height:1.15;overflow:hidden}
+.overlay.menu{display:flex;background:#000}
+.overlay.over{display:flex;justify-content:flex-end;flex-direction:row;padding:0 6% 7%;align-items:flex-end}
+.overlay button{font:inherit;font-weight:bold;font-size:clamp(15px,4.6vw,22px);letter-spacing:.08em;min-height:0;flex:1 1 0;max-height:68px;padding:8px 12px;border-radius:12px;border:2px solid #446;background:#181830;color:var(--accent2);touch-action:manipulation}
+.overlay button:active{background:#335;border-color:var(--accent)}
+.overlay button.alt{color:var(--fg)}
+.overlay.over button{flex:1}
+.pad button.on{border-color:var(--accent2);color:var(--accent2);background:#2a2a10}
+@media (orientation:landscape) and (max-height:520px){.overlay.menu{padding:3% 12%;gap:6px}.overlay button{min-height:36px;font-size:15px}}
