@@ -30,6 +30,16 @@ class Term{
     this.ctx.font='bold '+Math.round(Math.min(20,chh*.85))+'px "Courier New",Consolas,monospace';
     this.ctx.textAlign='center';this.ctx.textBaseline='middle';
   }
+  setSize(cols,rows){if(cols===this.cols&&rows===this.rows)return;this.cols=cols;this.rows=rows;this.layout()}
+  // word-wrapped paragraph; returns the next free row
+  wrap(x,y,text,width,c=10){
+    let line='';
+    for(const w of String(text).split(' ')){
+      if((line+' '+w).trim().length>width){this.put(x,y++,line,c);line=w}else line=(line+' '+w).trim();
+    }
+    if(line)this.put(x,y++,line,c);
+    return y;
+  }
   clear(){this.ctx.fillStyle='#000';this.ctx.fillRect(0,0,this.cols*this.cw,this.rows*this.chh)}
   put(x,y,s,c=15){
     const g=this.ctx;g.fillStyle=COLORS[c]||c;s=String(s);
@@ -176,23 +186,28 @@ function touchUI(canvas,g){
   canvas.parentNode.insertBefore(wrap,canvas);wrap.appendChild(canvas);
   const ov=document.createElement('div');wrap.appendChild(ov);
   let cur=null;
-  const mk=(txt,fn,cls)=>{
+  const mk=(txt,fn,cls,parent)=>{
     const b=document.createElement('button');b.textContent=txt;b.tabIndex=-1;if(cls)b.className=cls;
     b.addEventListener('mousedown',e=>e.preventDefault());
     b.addEventListener('pointerup',e=>{e.preventDefault();Sound.unlock();fn()});
-    ov.appendChild(b);
+    (parent||ov).appendChild(b);
   };
+  const div=(cls,txt,parent)=>{const d=document.createElement('div');d.className=cls;if(txt!=null)d.textContent=txt;parent.appendChild(d);return d};
   return function sync(){
     const s=mq.matches?g.get():null;
-    const id=s?s.kind+'|'+(s.title||'')+'|'+(s.menu?s.menu.items.join(','):''):'';
+    const id=s?s.kind+'|'+(s.title||'')+'|'+(s.lines||[]).join('/')+'|'+(s.menu?s.menu.items.join(','):''):'';
     if(id===cur)return;cur=id;ov.innerHTML='';
     ov.className='overlay'+(s?' '+s.kind:'');
     if(!s)return;
     if(s.kind==='menu'){
-      if(s.title){const t=document.createElement('div');t.className='ttl';t.textContent=s.title;ov.appendChild(t)}
+      if(s.title)div('ttl',s.title,ov);
       s.menu.items.forEach((t,i)=>mk(t,()=>{s.menu.sel=i;g.key('Enter')}));
-    }else{
-      mk('RETRY',()=>g.key('Enter'));mk('MENU',()=>g.key('Escape'),'alt');
+    }else{ // game over card, centred over the frozen game
+      const card=div('card',null,ov);
+      div('ttl bad',s.title||'GAME OVER',card);
+      (s.lines||[]).forEach(l=>div('ln',l,card));
+      const row=div('row',null,card);
+      mk('RETRY',()=>g.key('Enter'),'',row);mk('MENU',()=>g.key('Escape'),'alt',row);
     }
   };
 }
@@ -217,6 +232,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 });
 const isTouch=matchMedia('(pointer:coarse)').matches;
+const mobile=matchMedia('(pointer:coarse),(max-width:700px)'); // same query the CSS uses
 
-window.NB={isTouch,Tilt,touchUI,bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
+window.NB={mobile,isTouch,Tilt,touchUI,bindCanvas,tapScreen,Term,Input,Sound,Store,Menu,run,rnd,DEVS};
 })();

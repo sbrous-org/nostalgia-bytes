@@ -81,16 +81,18 @@ function draw(){
     T.center(16,'ESC = back',8);
   }else if(scene==='help'){
     T.center(2,'INSTRUCTIONS',12);
-    T.lines(2,6,['Your SERPENTE is ready, hungry for days','USE the arrows to direct your SERPENTE','towards the food item(*). Avoid your','SERPENTE to hit itself. You also have','poisons(#) which will decrease the size','of your SERPENTE and decrease the SCORE','by 1. Use your Strategy to create your','Highscore and challenge your Friends.','','CLASSIC wraps around the edges.','MODERN kills you on the walls.'],10);
-    T.center(22,'Press ESC to go back',8);
+    let y=T.wrap(3,5,(NB.mobile.matches?'SWIPE (or use TILT) to direct your SERPENTE':'USE the arrows to direct your SERPENTE')+' towards the food item(*). Do not let your SERPENTE hit itself.',36,10)+1;
+    y=T.wrap(3,y,'Poisons(#) decrease the size of your SERPENTE and the SCORE by 1. Use your strategy to create your Highscore and challenge your Friends.',36,10)+1;
+    y=T.wrap(3,y,'CLASSIC wraps around the edges. MODERN kills you on the walls.',36,11);
+    T.center(22,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8);
   }else if(scene==='hs'){
     T.center(3,'H I G H   S C O R E S',14);
     T.put(8,6,'LEVEL',8);T.put(20,6,'CLASSIC',8);T.put(31,6,'MODERN',8);
     LEVELS.forEach((l,i)=>{T.put(8,8+i*2,l,10);T.put(22,8+i*2,Store.num(hsKey(0,i)),14);T.put(33,8+i*2,Store.num(hsKey(1,i)),14)});
-    T.center(22,'Press ESC to go back',8);
+    T.center(22,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8);
   }else if(scene==='dev'){
     T.center(7,'S E R P E N T E',10);T.center(9,'Developer:',12);
-    DEVS.forEach((d,i)=>T.center(11+i,d.toUpperCase(),11));T.center(22,'Press ESC to go back',8);
+    DEVS.forEach((d,i)=>T.center(11+i,d.toUpperCase(),11));T.center(22,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8);
   }else{
     T.put(10,2,'GAME MODE = '+TYPES[type]+' / '+LEVELS[level],15);
     T.put(16,4,'SCORE : '+score,11);
@@ -101,7 +103,7 @@ function draw(){
     if(poison)T.put(poison.x,poison.y,'#',12);
     snake.forEach((s,i)=>T.put(s.x,s.y,i?'o':'O',10));
     if(paused&&scene==='play')T.center(12,started?(NB.isTouch?'PAUSED - TAP TO RESUME':'PAUSED - SPACE'):(NB.isTouch?'SWIPE TO START':'SPACE / ARROW = START'),15);
-    if(scene==='over'){
+    if(scene==='over'&&!NB.mobile.matches){
       T.center(11,'GAME OVER',12);T.center(13,'YOUR SCORE = '+score,15);
       T.center(15,(newBest?'NEW ':'')+'HIGHSCORE = '+Store.num(hsKey(type,level)),14);
       T.center(17,'ENTER = retry  ESC = menu',8);
@@ -120,7 +122,7 @@ NB.bindCanvas(document.getElementById('c'),T,{
 const sync=NB.touchUI(document.getElementById('c'),{key,get(){
     const m=scene==='diff'?{kind:'menu',menu:diffMenu,title:'DIFFICULTY'}:null;if(m)return m;
     if(scene==='menu')return{kind:'menu',menu,title:'SERPENTE'};
-    if(scene==='over')return{kind:'over'};
+    if(scene==='over')return{kind:'over',title:'GAME OVER',lines:['YOUR SCORE = '+score,(newBest?'NEW ':'')+'HIGHSCORE = '+Store.num(hsKey(type,level))]};
     return null;
   }});
 reset();run({key,update,draw,sync});

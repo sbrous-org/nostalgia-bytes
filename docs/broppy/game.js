@@ -52,19 +52,20 @@ function draw(){
   if(scene==='menu'){banner();menu.draw(T,15,14);T.center(25,'ARROWS + ENTER',8);T.center(27,'best '+hs,14)}
   else if(scene==='help'){
     T.center(4,'INSTRUCTIONS',12);
-    T.lines(4,8,['Help your bird to get past the obstacles','by jumping using the UP ARROW / SPACE.','','Collect the bonuses (*) and boost your','score. Make sure you dont get your bird','killed in the process of collecting','bonuses. Lets see if your Bird is Broppy','enough to survive the mission...'],10);
-    T.center(20,'Press ESC to go back',8);
-  }else if(scene==='hs'){T.center(10,'H I G H S C O R E  =  '+hs,14);T.center(14,'Press ESC to go back',8)}
+    let y=T.wrap(4,8,NB.mobile.matches?'Help your bird get past the obstacles by touching and holding the screen to fly up.':'Help your bird to get past the obstacles by jumping using the UP ARROW / SPACE.',36,10)+1;
+    y=T.wrap(4,y,'Collect the bonuses (*) and boost your score. Make sure you dont get your bird killed in the process of collecting bonuses. Lets see if your Bird is Broppy enough to survive the mission...',36,10);
+    T.center(20,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8);
+  }else if(scene==='hs'){T.center(10,'H I G H S C O R E  =  '+hs,14);T.center(14,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8)}
   else if(scene==='dev'){
     T.center(8,'Broppy Birds',11);T.center(10,'Developers:',12);
-    DEVS.forEach((d,i)=>T.center(12+i,d,10));T.center(20,'Press ESC to go back',8);
+    DEVS.forEach((d,i)=>T.center(12+i,d,10));T.center(20,(NB.mobile.matches?'Tap anywhere to go back':'Press ESC to go back'),8);
   }else{
     drawFrame();T.put(11,3,'SCORE:::'+score,15);T.put(26,3,'BEST:'+hs,14);
     walls.forEach(w=>{if(w.x<11||w.x>33)return;for(let y=6;y<25;y++)if(y<=6+w.k||y>=10+w.k)T.put(w.x,y,'|',10)});
     if(!bonus.got&&bonus.x>=11&&bonus.x<=33)T.put(bonus.x,bonus.y,'*',14);
     T.put(13,Math.max(6,Math.min(24,rr)),'&',scene==='over'?12:14);
     if(ready)T.center(15,NB.isTouch?'TAP to start':'Press SPACE to start',15);
-    if(scene==='over'){
+    if(scene==='over'&&!NB.mobile.matches){
       T.center(11,'GAME OVER',12);T.center(13,'YOUR SCORE = '+score,15);
       T.center(15,(newBest?'NEW ':'')+'HIGHSCORE = '+hs,14);
       T.center(18,'ENTER = retry   ESC = menu',8);
@@ -81,7 +82,7 @@ NB.bindCanvas(document.getElementById('c'),T,{
 });
 const sync=NB.touchUI(document.getElementById('c'),{key,get(){
     if(scene==='menu')return{kind:'menu',menu,title:'BROPPY'};
-    if(scene==='over')return{kind:'over'};
+    if(scene==='over')return{kind:'over',title:'GAME OVER',lines:['YOUR SCORE = '+score,(newBest?'NEW ':'')+'HIGHSCORE = '+hs]};
     return null;
   }});
 reset();run({key,update,draw,sync});
